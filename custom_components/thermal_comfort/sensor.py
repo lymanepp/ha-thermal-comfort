@@ -20,7 +20,6 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    ATTR_TEMPERATURE,
     ATTR_UNIT_OF_MEASUREMENT,
     CONF_ENTITY_PICTURE_TEMPLATE,
     CONF_ICON_TEMPLATE,
@@ -50,7 +49,6 @@ from .const import DEFAULT_NAME, DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 ATTR_DEW_POINT = "dew_point"
-ATTR_HUMIDITY = "humidity"
 ATTR_HUMIDEX = "humidex"
 ATTR_FROST_POINT = "frost_point"
 ATTR_RELATIVE_STRAIN_INDEX = "relative_strain_index"
@@ -531,7 +529,6 @@ class SensorThermalComfort(SensorEntity):
             return
 
         if type(value) == tuple and len(value) == 2:
-            self._attr_extra_state_attributes.update(value[1])
             value = value[0]
 
         self._attr_native_value = value
@@ -655,7 +652,6 @@ class DeviceThermalComfort:
             # convert to celsius if necessary
             temperature = TemperatureConverter.convert(temp, unit, UnitOfTemperature.CELSIUS)
             if -89.2 <= temperature <= 56.7:
-                self.extra_state_attributes[ATTR_TEMPERATURE] = temp
                 self._temperature = temperature
                 await self.async_update()
         else:
@@ -670,7 +666,6 @@ class DeviceThermalComfort:
             humidity = float(state.state)
             if 0 < humidity <= 100:
                 self._humidity = float(state.state)
-                self.extra_state_attributes[ATTR_HUMIDITY] = self._humidity
                 await self.async_update()
         else:
             _LOGGER.info("Relative humidity has an invalid value: %s. Can't calculate new states.", state)
